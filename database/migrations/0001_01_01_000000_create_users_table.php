@@ -14,11 +14,33 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('employee_number')->unique();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // FK to roles table
+            $table
+                ->foreignId('role_id')
+                ->constrained('roles')
+                ->onDelete('set null');
+
+            // Fk to departments table
+            $table
+                ->foreignId('department_id')
+                ->nullable()->constrained('departments')
+                ->onDelete('set null');
+
+            // FK to sections table
+            $table
+                ->foreignId('section_id')
+                ->nullable()->constrained('sections')
+                ->onDelete('set null');
+
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index(['role_id', 'department_id', 'section_id']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
